@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fushion Foundry - Interactive Digital Menu</title>
+    <style>
+        :root {
+            --primary: #e66e26;
+            --secondary: #1e293b;
+            --bg-light: #f8fafc;
+            --accent: #f97316;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        /* Branding Header */
+        header {
+            background: white;
+            text-align: center;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .logo-container {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        header h1 {
+            font-size: 28px;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Category Tabs Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: flex-start;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            padding: 18px 20px;
+            border: none;
+            background: none;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: rgba(230, 110, 38, 0.04);
+        }
+
+        .tab-btn.highlight {
+            color: var(--accent);
+            border-left: 1px solid #f1f5f9;
+            background: rgba(249, 115, 22, 0.05);
+        }
+
+        /* Menu Content Area */
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .menu-section {
+            display: none;
+        }
+
+        .menu-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Food Card Layout */
+        .food-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .food-img-wrapper {
+            width: 100%;
+            height: 250px;
+            position: relative;
+            background: #cbd5e1;
+        }
+
+        .food-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .calories-tag {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(15, 23, 42, 0.85);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 13px;
+            backdrop-filter: blur(4px);
+        }
+
+        .food-details {
+            padding: 25px;
+        }
+
+        .food-title {
+            font-size: 22px;
+            color: var(--secondary);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .food-tagline {
+            display: inline-block;
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        /* Macro grids */
+        .macro-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: var(--bg-light);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .macro-item span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .macro-item strong {
+            font-size: 15px;
+            color: var(--secondary);
+        }
+
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 700;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 4px;
+        }
+
+        .ingredients-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .ingredients-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .ingredients-list li::before {
+            content: "•";
+            color: var(--primary);
+            font-weight: bold;
+            position: absolute;
+            left: 5px;
+        }
+
+        .method-steps {
+            list-style: none;
+        }
+
+        .method-steps li {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #334155;
+            display: flex;
+            gap: 10px;
+        }
+
+        .step-number {
+            background: var(--secondary);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Recipe Submission Form Styles */
+        .intro-box {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+        }
+
+        .intro-box h2 {
+            font-size: 24px;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .intro-box p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--secondary);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            color: var(--text-dark);
+            transition: border-color 0.2s ease;
+            background: var(--bg-light);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .form-group input[type="file"] {
+            display: block;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: background 0.2s ease;
+            box-shadow: 0 4px 10px rgba(230, 110, 38, 0.2);
+        }
+
+        .submit-btn:hover {
+            background: #d45d19;
+        }
+
+        .success-message {
+            display: none;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <img src="WhatsApp Image 2026-07-04 at 20.47.51.jpeg" alt="Fushion Foundry Logo">
+        </div>
+        <h1>Fushion Foundry</h1>
+        <p>Cook. Create. Celebrate.</p>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchCategory('breakfast')">☕ Breakfast</button>
+        <button class="tab-btn" onclick="switchCategory('lunch')">🍲 Lunch</button>
+        <button class="tab-btn" onclick="switchCategory('evening')">🍹 Evening</button>
+        <button class="tab-btn" onclick="switchCategory('dinner')">🍽️ Dinner</button>
+        <button class="tab-btn highlight" onclick="switchCategory('submit-recipe')">🧑‍🍳 Your Recipe</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- 1. BREAKFAST SECTION -->
+        <div id="breakfast" class="menu-section active">
+            <!-- Item 1 (FIXED) -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=600&q=80" alt="Overnight Oats">
+                    <div class="calories-tag">∼280 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Diabetic-Friendly Overnight Oats</h2>
+                    <span class="food-tagline">Good for: Blood sugar control, fiber</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>½ cup rolled oats</li>
+                        <li>¾ cup unsweetened almond milk</li>
+                        <li>1 tbsp chia seeds</li>
+                        <li>½ banana sliced</li>
+                        <li>¼ tsp cinnamon</li>
+                        <li>5 almonds</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Mix oats, milk, chia, cinnamon in a jar the night before.</p></li>
+                        <li><div class="step-number">2</div><p>In the morning top with banana + almonds. Eat cold.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80" alt="Omelette Wrap">
+                    <div class="calories-tag">∼320 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Protein Veggie Omelette Wrap</h2>
+                    <span class="food-tagline">Good for: Muscle, low carb</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>2 eggs + 2 egg whites</li>
+                        <li>¼ cup chopped onion, tomato, spinach</li>
+                        <li>1 whole wheat roti/tortilla</li>
+                        <li>Salt, pepper</li>
+                        <li>1 tsp olive oil</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Whisk eggs. Sauté veggies 1 min. Add eggs, make omelette.</p></li>
+                        <li><div class="step-number">2</div><p>Roll in roti. Add pepper.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80" alt="Red Rice Bowl">
+                    <div class="calories-tag">∼350 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Sri Lankan Red Rice & Dhal Bowl</h2>
+                    <span class="food-tagline">Good for: Heart health, sustained energy</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>¾ cup cooked red rice</li>
+                        <li>½ cup boiled dhal (no coconut milk)</li>
+                        <li>2 tbsp pol sambol (no sugar)</li>
+                        <li>1 boiled egg</li>
+                        <li>Gotu kola leaves</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Reheat rice + dhal.</p></li>
+                        <li><div class="step-number">2</div><p>Serve with small portion sambol, egg, and greens.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=600&q=80" alt="Avocado Toast">
+                    <div class="calories-tag">∼300 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Avocado & Chickpea Smash Toast</h2>
+                    <span class="food-tagline">Good for: Healthy fats, gut health</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>2 slices wholegrain bread</li>
+                        <li>½ avocado</li>
+                        <li>¼ cup mashed chickpeas</li>
+                        <li>Lemon juice, chili flakes, salt</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Mash avocado + chickpeas + lemon + salt.</p></li>
+                        <li><div class="step-number">2</div><p>Spread on toasted bread. Top with chili flakes.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80" alt="Yogurt Bowl">
+                    <div class="calories-tag">∼250 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Greek Yogurt & Berry Power Bowl</h2>
+                    <span class="food-tagline">Good for: Probiotics, weight loss</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>¾ cup plain Greek yogurt</li>
+                        <li>½ cup mixed berries</li>
+                        <li>1 tbsp oats</li>
+                        <li>1 tbsp pumpkin seeds</li>
+                        <li>1 tsp honey (optional)</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Layer yogurt, berries, oats, and seeds into a presentation bowl. Drizzle honey optionally.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80" alt="Hoppers">
+                    <div class="calories-tag">∼220 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Low-Carb Egg & Veggie Hopper</h2>
+                    <span class="food-tagline">Good for: Gluten-free, low GI</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>Hopper batter made with red rice flour</li>
+                        <li>1 egg</li>
+                        <li>Onion, curry leaves</li>
+                        <li>1 tsp coconut oil for pan</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Pour batter in hopper pan. Crack egg in center.</p></li>
+                        <li><div class="step-number">2</div><p>Cover 2 mins. Serve with kiri hodi made with light coconut milk.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 7 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80" alt="Upma">
+                    <div class="calories-tag">∼330 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Quinoa Upma - South Indian Style</h2>
+                    <span class="food-tagline">Good for: Diabetes, high protein grain</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>½ cup cooked quinoa</li>
+                        <li>¼ cup mixed veg (carrots, beans, peas)</li>
+                        <li>1 tsp mustard seeds, curry leaves, turmeric</li>
+                        <li>1 tsp oil</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Temper mustard + curry leaves in oil.</p></li>
+                        <li><div class="step-number">2</div><p>Add veg, then quinoa + turmeric + salt. Mix 3 mins.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 8 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?auto=format&fit=crop&w=600&q=80" alt="Chia Pudding">
+                    <div class="calories-tag">∼270 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Chia Pudding with Papaya</h2>
+                    <span class="food-tagline">Good for: Digestion, omega-3</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>3 tbsp chia seeds</li>
+                        <li>1 cup unsweetened soy milk</li>
+                        <li>½ cup diced papaya</li>
+                        <li>1 tsp flax seeds</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Mix chia + milk night before.</p></li>
+                        <li><div class="step-number">2</div><p>Top with papaya + flax in morning.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 9 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=600&q=80" alt="Tuna Sandwich">
+                    <div class="calories-tag">∼340 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Tuna & Salad Wholegrain Sandwich</h2>
+                    <span class="food-tagline">Good for: High protein, heart healthy</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>2 slices wholegrain bread</li>
+                        <li>½ can tuna in water</li>
+                        <li>1 tbsp light mayo/yogurt</li>
+                        <li>Lettuce, cucumber, tomato, pepper</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Mix tuna + yogurt. Layer on bread with vegetables. Grill 1 min if desired.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 10 (FIXED) -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=600&q=80" alt="Green Smoothie">
+                    <div class="calories-tag">∼260 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Green Smoothie + Boiled Egg</h2>
+                    <span class="food-tagline">Good for: Detox, quick energy, low sugar</span>
+                    
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>1 cup spinach</li>
+                        <li>½ banana + ½ apple</li>
+                        <li>1 tbsp oats</li>
+                        <li>1 cup water/almond milk</li>
+                        <li>1 boiled egg on side</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Blend all smoothie ingredients until totally smooth.</p></li>
+                        <li><div class="step-number">2</div><p>Serve fresh with a clean boiled egg on the side.</p></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. LUNCH SECTION -->
+        <div id="lunch" class="menu-section">
+            <!-- Item 1 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80" alt="Lemon Chicken Quinoa">
+                    <div class="calories-tag">510 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Lemon Herb Chicken & Quinoa</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>42g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>34g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>16g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g chicken breast</li>
+                        <li>½ cup cooked quinoa</li>
+                        <li>1 cup broccoli</li>
+                        <li>1 tsp olive oil</li>
+                        <li>Lemon juice, garlic, oregano, black pepper</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Marinate chicken with lemon, garlic, oregano, and pepper.</p></li>
+                        <li><div class="step-number">2</div><p>Grill until fully cooked.</p></li>
+                        <li><div class="step-number">3</div><p>Steam broccoli.</p></li>
+                        <li><div class="step-number">4</div><p>Serve seamlessly over cooked quinoa.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1551248429-40975aa4de74?auto=format&fit=crop&w=600&q=80" alt="Shrimp Bowl">
+                    <div class="calories-tag">500 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Garlic Shrimp Rice Bowl</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>39g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>38g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>14g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g shrimp</li>
+                        <li>½ cup brown rice</li>
+                        <li>Bell peppers, broccoli, garlic</li>
+                        <li>1 tsp olive oil, lemon juice</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Sauté garlic and shrimp in olive oil.</p></li>
+                        <li><div class="step-number">2</div><p>Stir-fry vegetables lightly.</p></li>
+                        <li><div class="step-number">3</div><p>Serve directly over brown rice.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80" alt="Chicken Fajita Bowl">
+                    <div class="calories-tag">540 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Chicken Fajita Bowl</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>42g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>39g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>18g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g chicken breast</li>
+                        <li>½ cup brown rice</li>
+                        <li>Bell peppers, onion, lettuce</li>
+                        <li>Salsa, ¼ avocado</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Cook chicken breast thoroughly with fajita seasoning.</p></li>
+                        <li><div class="step-number">2</div><p>Sauté peppers and onions.</p></li>
+                        <li><div class="step-number">3</div><p>Assemble the dynamic bowl with rice base and vegetables.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80" alt="Tuna Salad">
+                    <div class="calories-tag">480 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Tuna & Sweet Potato Salad</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>40g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>30g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>15g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g tuna</li>
+                        <li>150 g sweet potato</li>
+                        <li>Lettuce, cucumber, cherry tomatoes</li>
+                        <li>1 tsp olive oil, lemon juice</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Roast the sweet potato blocks cleanly.</p></li>
+                        <li><div class="step-number">2</div><p>Mix vegetables and flaked tuna together.</p></li>
+                        <li><div class="step-number">3</div><p>Top with sweet potato and light lemon dressing.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80" alt="Chicken Chickpea Salad">
+                    <div class="calories-tag">510 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Chicken & Chickpea Salad</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>38g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>35g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>18g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>120 g grilled chicken</li>
+                        <li>½ cup clean chickpeas</li>
+                        <li>Lettuce, cucumber, tomato, red onion</li>
+                        <li>Olive oil, lemon juice</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Grill the chicken completely.</p></li>
+                        <li><div class="step-number">2</div><p>Toss all fresh ingredient items together.</p></li>
+                        <li><div class="step-number">3</div><p>Drizzle evenly with olive oil and fresh lemon juice.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=600&q=80" alt="Sri Lankan Chicken rice">
+                    <div class="calories-tag">530 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Sri Lankan Grilled Chicken & Red Rice</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>42g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>38g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>16g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g chicken breast</li>
+                        <li>½ cup cooked red rice</li>
+                        <li>Gotukola salad (tomato, onion, lime juice)</li>
+                        <li>Garlic, black pepper, pinch of curry powder</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Marinate chicken with garlic, lime, pepper, and curry powder.</p></li>
+                        <li><div class="step-number">2</div><p>Grill until tender.</p></li>
+                        <li><div class="step-number">3</div><p>Prepare fresh gotukola salad with tomato, onion, and lime juice.</p></li>
+                        <li><div class="step-number">4</div><p>Serve neatly with red rice.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 7 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1546964124-0cce460f38ef?auto=format&fit=crop&w=600&q=80" alt="Fish Ambul Thiyal">
+                    <div class="calories-tag">500 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Sri Lankan Fish Ambul Thiyal & Red Rice</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>40g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>36g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>14g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g fresh tuna cubes</li>
+                        <li>½ cup red rice</li>
+                        <li>Snake beans</li>
+                        <li>Goraka, garlic, black pepper, curry leaves</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Cook fish traditionally with sour goraka, garlic, pepper, and curry leaves.</p></li>
+                        <li><div class="step-number">2</div><p>Steam the snake beans.</p></li>
+                        <li><div class="step-number">3</div><p>Serve side by side over red rice base.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 8 (FIXED) -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80" alt="Sri Lankan Curry Meal">
+                    <div class="calories-tag">520 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Sri Lankan Dhal, Chicken & Mallum</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>39g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>42g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>15g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>120 g grilled chicken breast</li>
+                        <li>½ cup parippu (dhal curry with light coconut milk)</li>
+                        <li>½ cup red rice</li>
+                        <li>Gotukola or mukunuwenna mallum (with grated coconut)</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Prepare dhal using light coconut milk alternatives.</p></li>
+                        <li><div class="step-number">2</div><p>Grill the chicken portions.</p></li>
+                        <li><div class="step-number">3</div><p>Make mallum cleanly with minimal grated coconut.</p></li>
+                        <li><div class="step-number">4</div><p>Serve alongside nutritious red rice.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 9 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=600&q=80" alt="Chicken Curry Rice">
+                    <div class="calories-tag">550 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Sri Lankan Chicken Curry & Red Rice</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>41g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>39g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>18g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g skinless chicken portions</li>
+                        <li>½ cup cooked red rice</li>
+                        <li>Beans curry</li>
+                        <li>Onion, garlic, curry leaves, light coconut milk</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Cook rich chicken curry using light coconut milk structures.</p></li>
+                        <li><div class="step-number">2</div><p>Prepare savory beans curry.</p></li>
+                        <li><div class="step-number">3</div><p>Serve balanced with red rice.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 10 (FIXED) -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1559561853-08026f989595?auto=format&fit=crop&w=600&q=80" alt="Prawn Curry">
+                    <div class="calories-tag">510 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Sri Lankan Prawn Curry & Pumpkin</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>38g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>37g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>16g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g prawns</li>
+                        <li>½ cup red rice</li>
+                        <li>Pumpkin curry</li>
+                        <li>Garlic, curry leaves, light coconut milk</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Cook fresh prawns cleanly in light coconut milk curry base.</p></li>
+                        <li><div class="step-number">2</div><p>Prepare spiced pumpkin curry matrix.</p></li>
+                        <li><div class="step-number">3</div><p>Serve elegantly with red rice layout.</p></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. EVENING SECTION -->
+        <div id="evening" class="menu-section">
+            <!-- Item 1 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80" alt="Rice Paper Rolls">
+                    <div class="calories-tag">~280 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">DIY Rice Paper Roll Board</h2>
+                    <span class="food-tagline">Interactive Item • Global Vietnamese</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>18g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>25g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>12g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients & Portions</h4>
+                    <ul class="ingredients-list">
+                        <li>3 Rice paper sheets (30g)</li>
+                        <li>Avocado (40g)</li>
+                        <li>Cucumbers & Carrots (50g)</li>
+                        <li>Grilled Shrimp or Tofu (80g)</li>
+                        <li>Peanut Sauce (20g)</li>
+                    </ul>
+
+                    <h4 class="section-title">Assembly Materials & Prep</h4>
+                    <p style="font-size: 14px; color:#475569; margin-bottom:10px;">Served with deep ceramic warm-water bowl and structured wooden assembly board.</p>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Dip rice paper lightly in warm water, lay flat on board, load ingredients, and roll tightly.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=600&q=80" alt="Teriyaki Skewers">
+                    <div class="calories-tag">~260 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Tabletop Salmon/Tofu Teriyaki Skewers</h2>
+                    <span class="food-tagline">Interactive Item • Japanese Fusion</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>30g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>10g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>9g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients & Portions</h4>
+                    <ul class="ingredients-list">
+                        <li>Fresh Salmon Cubes or Firm Tofu (150g)</li>
+                        <li>Button Mushrooms (50g)</li>
+                        <li>Leeks & Bell Peppers (50g)</li>
+                        <li>Low-sodium Teriyaki Glaze (15ml)</li>
+                    </ul>
+
+                    <h4 class="section-title">Assembly Materials & Prep</h4>
+                    <p style="font-size: 14px; color:#475569; margin-bottom:10px;">Served with smokeless portable electric grill or mini ceramic tabletop hot plate node.</p>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Sear skewers on the tabletop hot surface and brush glaze on during the final phase.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=600&q=80" alt="Taco Bowl">
+                    <div class="calories-tag">~290 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Build-Your-Own Naked Taco Crisp Bowls</h2>
+                    <span class="food-tagline">Interactive Item • Mexican Fusion</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>24g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>32g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>7g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients & Portions</h4>
+                    <ul class="ingredients-list">
+                        <li>Baked Mini Whole-Wheat Tortilla Shells (2 pcs - 40g)</li>
+                        <li>Seasoned Minced Chicken Breast or Black Beans (90g)</li>
+                        <li>Fresh Tomato Salsa & Shredded Cabbage (60g)</li>
+                        <li>Low-fat Yogurt Sour Cream (20g)</li>
+                    </ul>
+
+                    <h4 class="section-title">Assembly Materials & Prep</h4>
+                    <p style="font-size: 14px; color:#475569; margin-bottom:10px;">Segmented wooden presentation board configuration. No active heating components required.</p>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1608897013039-887f21d8c804?auto=format&fit=crop&w=600&q=80" alt="Flatbread Grill">
+                    <div class="calories-tag">~320 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Tabletop Halloumi & Herb Flatbread Flat-Grill</h2>
+                    <span class="food-tagline">Interactive Item • Mediterranean Fusion</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>19g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>28g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>14g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients & Portions</h4>
+                    <ul class="ingredients-list">
+                        <li>Low-fat Halloumi or Local Paneer (80g)</li>
+                        <li>Mini Whole-Wheat Flatbread (50g)</li>
+                        <li>Sliced Tomatoes & Black Olives (40g)</li>
+                        <li>Fresh Mint/Oregano Leaf Dressing (10ml)</li>
+                    </ul>
+
+                    <h4 class="section-title">Assembly Materials & Prep</h4>
+                    <p style="font-size: 14px; color:#475569; margin-bottom:10px;">Mini cast-iron griddle over a portable gel-burner setup.</p>
+                </div>
+            </div>
+
+            <!-- Item 5 (FIXED) -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80" alt="Lettuce Wraps">
+                    <div class="calories-tag">~220 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Korean DIY Lettuce Wraps (Ssambap)</h2>
+                    <span class="food-tagline">Interactive Item • Korean Fusion</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>21g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>12g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>8g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients & Portions</h4>
+                    <ul class="ingredients-list">
+                        <li>Chilled Butter Lettuce leaves (40g)</li>
+                        <li>Thinly sliced Beef Stir-fry or Mock-Meat (100g)</li>
+                        <li>Sliced Cucumbers & Kimchi (50g)</li>
+                        <li>Low-sugar Gochujang Sesame Dipping Paste (15g)</li>
+                    </ul>
+
+                    <h4 class="section-title">Assembly Materials & Prep</h4>
+                    <p style="font-size: 14px; color:#475569; margin-bottom:10px;">Miniature non-stick frying pan or griddle on a single-burner induction cooktop matrix.</p>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80" alt="Belimal Brew">
+                    <div class="calories-tag">~55 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Belimal & Ranawara Brew Ritual</h2>
+                    <span class="food-tagline">Crafted Drink Item</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>0g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>14g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>0g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>Dried Belimal or Ranawara Petals (5g)</li>
+                        <li>Pure Water (350ml)</li>
+                        <li>Authentic Kithul Jaggery (15g)</li>
+                    </ul>
+
+                    <h4 class="section-title">Materials</h4>
+                    <p style="font-size: 14px; color:#475569;">Glass teapot on a ceramic tea-candle warmer, mini wooden board and slicing knife setup.</p>
+                </div>
+            </div>
+
+            <!-- Item 7 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80" alt="Chai">
+                    <div class="calories-tag">~90 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">DIY Spiced Ceylon Chai</h2>
+                    <span class="food-tagline">Crafted Drink Item</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>2g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>15g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>2g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>Black Tea Leaves (4g)</li>
+                        <li>Warm Unsweetened Oat Milk (120ml)</li>
+                        <li>Cardamom & Cinnamon infusions</li>
+                        <li>Bee Honey (10g)</li>
+                    </ul>
+
+                    <h4 class="section-title">Materials</h4>
+                    <p style="font-size: 14px; color:#475569;">Tabletop glass teapot over a warm candle setup, paired with clean mini ingredient carafes.</p>
+                </div>
+            </div>
+
+            <!-- Item 8 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=600&q=80" alt="King coconut">
+                    <div class="calories-tag">~65 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Thambili & Lime Electrolyte Cooler</h2>
+                    <span class="food-tagline">Crafted Drink Item</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>1g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>15g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>0g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>Fresh King Coconut Water (300ml)</li>
+                        <li>Fresh Lime Juice (15ml)</li>
+                        <li>Mint Leaves, Ceylon Sea Salt (1g)</li>
+                    </ul>
+
+                    <h4 class="section-title">Materials</h4>
+                    <p style="font-size: 14px; color:#475569;">Top-cut structural Thambili shell served with a custom wooden stirring spoon and natural bamboo straw line.</p>
+                </div>
+            </div>
+
+            <!-- Item 9 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80" alt="Fizz">
+                    <div class="calories-tag">~20 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Narang & Ginger Fizz</h2>
+                    <span class="food-tagline">Crafted Drink Item</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>0g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>5g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>0g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>Fresh Narang Juice (40ml)</li>
+                        <li>Crushed Ginger & Mint (10g)</li>
+                        <li>Sugar-free Sparkling Water (200ml), Ice</li>
+                    </ul>
+
+                    <h4 class="section-title">Materials</h4>
+                    <p style="font-size: 14px; color:#475569;">Handheld wooden citrus squeezer brought directly to table paths for fresh extraction metrics.</p>
+                </div>
+            </div>
+
+            <!-- Item 10 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1541832676-9b763b0239ab?auto=format&fit=crop&w=600&q=80" alt="Porridge Pot">
+                    <div class="calories-tag">~160 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Warm Traditional Porridge Pot</h2>
+                    <span class="food-tagline">Crafted Drink Item</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>3g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>26g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>5g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>Kalu Heenati Rice Flakes (30g)</li>
+                        <li>Fresh Kola Juice & Light Coconut Milk (150ml)</li>
+                        <li>Kithul Treacle (10ml)</li>
+                    </ul>
+
+                    <h4 class="section-title">Materials</h4>
+                    <p style="font-size: 14px; color:#475569;">Rustic clay pot structured over a miniature tabletop spirit/gel burner core setup.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. DINNER SECTION -->
+        <div id="dinner" class="menu-section">
+            <!-- Item 1 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80" alt="Honey Garlic Chicken">
+                    <div class="calories-tag">520 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Honey Garlic Chicken & Green Beans</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>42g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>38g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>15g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g chicken breast</li>
+                        <li>1 cup green beans</li>
+                        <li>½ cup brown rice</li>
+                        <li>1 tsp olive oil, 1 tsp honey, garlic, ginger, pepper</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Marinate chicken with honey, garlic, and pepper formulations.</p></li>
+                        <li><div class="step-number">2</div><p>Grill or pan-sear until fully cooked.</p></li>
+                        <li><div class="step-number">3</div><p>Sauté green beans lightly in olive oil.</p></li>
+                        <li><div class="step-number">4</div><p>Serve fresh with a portion of brown rice.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80" alt="Baked Cod">
+                    <div class="calories-tag">480 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Baked Cod with Spinach & Sweet Potato</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>38g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>32g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>14g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g cod fish portions</li>
+                        <li>150 g sweet potato blocks</li>
+                        <li>2 cups fresh spinach</li>
+                        <li>1 tsp olive oil, lemon, garlic</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Bake cod fish blocks safely for 15 minutes.</p></li>
+                        <li><div class="step-number">2</div><p>Roast sweet potato units down to operational softness.</p></li>
+                        <li><div class="step-number">3</div><p>Sauté spinach with fresh garlic cloves.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80" alt="Greek Chicken Bowl">
+                    <div class="calories-tag">550 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Greek Chicken Bowl</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>43g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>36g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>20g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g grilled chicken breast</li>
+                        <li>½ cup brown rice base</li>
+                        <li>Cucumber, tomato, lettuce mixes</li>
+                        <li>30 g feta cheese, olive oil & lemon juice</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=600&q=80" alt="Thai Basil Chicken">
+                    <div class="calories-tag">540 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Thai Basil Chicken with Brown Rice</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>39g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>40g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>16g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g minced chicken breast</li>
+                        <li>Thai basil leaves, garlic, chili (optional)</li>
+                        <li>¾ cup brown rice layout</li>
+                        <li>Bell peppers</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80" alt="Beef Broccoli">
+                    <div class="calories-tag">560 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Beef & Broccoli Stir-Fry</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>41g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>35g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>22g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g lean beef slices</li>
+                        <li>Broccoli florets, garlic, ginger</li>
+                        <li>Low-sodium soy sauce matrix</li>
+                        <li>½ cup brown rice</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1546964124-0cce460f38ef?auto=format&fit=crop&w=600&q=80" alt="Chickpea Curry">
+                    <div class="calories-tag">490 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Chickpea & Spinach Curry</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>18g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>58g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>14g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>1 cup clean chickpeas</li>
+                        <li>Spinach leaf bundles, onion, tomato, garlic</li>
+                        <li>Light coconut milk framework</li>
+                        <li>½ cup red rice base</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 7 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=600&q=80" alt="Teriyaki Salmon">
+                    <div class="calories-tag">600 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Teriyaki Salmon Bowl</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>38g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>42g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>24g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g salmon fillet</li>
+                        <li>½ cup brown rice base</li>
+                        <li>Edamame, carrots, cucumber</li>
+                        <li>Homemade clean teriyaki sauce</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 8 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80" alt="Paneer Skewers">
+                    <div class="calories-tag">510 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Grilled Paneer & Vegetable Skewers</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>26g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>22g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>30g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>120 g fresh paneer blocks</li>
+                        <li>Bell peppers, onion, zucchini</li>
+                        <li>Olive oil, herbs, fresh mixed side salad</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 9 (FIXED) -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1612927601601-6638404737ce?auto=format&fit=crop&w=600&q=80" alt="Zucchini Noodles with Chicken">
+                    <div class="calories-tag">450 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Zucchini Noodles with Chicken</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>40g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>14g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>18g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g grilled chicken cuts</li>
+                        <li>Fresh spiralized zucchini noodles</li>
+                        <li>Cherry tomatoes, garlic, olive oil</li>
+                        <li>Parmesan cheese shavings (small amount)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 10 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80" alt="Lemon Herb Chicken Bowl">
+                    <div class="calories-tag">510 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Lemon Herb Grilled Chicken & Quinoa Bowl</h2>
+                    <span class="food-tagline">Good for: Lean muscle building, heart health</span>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>44g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>33g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>17g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g chicken breast</li>
+                        <li>½ cup cooked quinoa</li>
+                        <li>1 cup steamed broccoli + ½ cup cherry tomatoes</li>
+                        <li>1 tsp olive oil, lemon juice, garlic, mixed herbs</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Marinate chicken with lemon juice, garlic, herbs, and black pepper for 20 minutes.</p></li>
+                        <li><div class="step-number">2</div><p>Grill the chicken until fully cooked.</p></li>
+                        <li><div class="step-number">3</div><p>Steam the broccoli and toss with olive oil.</p></li>
+                        <li><div class="step-number">4</div><p>Serve the chicken over quinoa with broccoli and cherry tomatoes.</p></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Item 11 -->
+            <div class="food-card">
+                <div class="food-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1546964124-0cce460f38ef?auto=format&fit=crop&w=600&q=80" alt="Tofu Stir fry">
+                    <div class="calories-tag">495 kcal</div>
+                </div>
+                <div class="food-details">
+                    <h2 class="food-title">Tofu & Vegetable Stir-Fry with Brown Rice</h2>
+                    
+                    <div class="macro-grid">
+                        <div class="macro-item"><span>Protein</span><strong>25g</strong></div>
+                        <div class="macro-item"><span>Carbs</span><strong>42g</strong></div>
+                        <div class="macro-item"><span>Fat</span><strong>16g</strong></div>
+                    </div>
+
+                    <h4 class="section-title">Ingredients</h4>
+                    <ul class="ingredients-list">
+                        <li>150 g firm tofu (cubed)</li>
+                        <li>½ cup cooked brown rice base</li>
+                        <li>1 cup broccoli florets, ½ cup bell peppers, ½ cup mushrooms</li>
+                        <li>1 tsp oil, garlic, ginger, 1 tbsp low-sodium soy sauce</li>
+                    </ul>
+
+                    <h4 class="section-title">Method</h4>
+                    <ul class="method-steps">
+                        <li><div class="step-number">1</div><p>Pan-fry tofu until lightly golden.</p></li>
+                        <li><div class="step-number">2</div><p>Stir-fry garlic, ginger, broccoli, bell peppers, and mushrooms.</p></li>
+                        <li><div class="step-menu-item">3</div><p>Add tofu and soy sauce, cooking for another 2–3 minutes.</p></li>
+                        <li><div class="step-number">4</div><p>Serve with brown rice and sprinkle with sesame seeds.</p></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. SUBMISSION SECTION -->
+        <div id="submit-recipe" class="menu-section">
+            <div class="intro-box">
+                <h2>Introduce Your Own Recipe!</h2>
+                <p>Have an incredible culinary concept or signature health plate? Submit your recipe details here, and let the Fushion Foundry crew build it for you.</p>
+                
+                <form id="recipeForm" onsubmit="handleRecipeSubmit(event)">
+                    <div class="form-group">
+                        <label for="userName">Your Name / Table Number</label>
+                        <input type="text" id="userName" placeholder="e.g., Alwis / Table 4" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recipeName">Name of the Meal</label>
+                        <input type="text" id="recipeName" placeholder="e.g., Spicy Basil Shrimp Zoodles" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recipeImage">Image of the Meal</label>
+                        <input type="file" id="recipeImage" accept="image/*" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recipeIngredients">Ingredients</label>
+                        <textarea id="recipeIngredients" rows="4" placeholder="List all your ingredients here (e.g., 150g shrimp, spiralized zucchini, chili flakes...)" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recipeSteps">Steps to Prepare</label>
+                        <textarea id="recipeSteps" rows="5" placeholder="Step 1. Clean and peel your shrimp...&#10;Step 2. Sauté with garlic and chili..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Submit Recipe</button>
+                </form>
+
+                <div id="successMsg" class="success-message">
+                    🎉 Thank you! Your recipe has been successfully sent to the Fushion Foundry team.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function switchCategory(categoryId) {
+            const sections = document.querySelectorAll('.menu-section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(categoryId).classList.add('active');
+            
+            const targetBtn = Array.from(buttons).find(btn => btn.getAttribute('onclick').includes(categoryId));
+            if(targetBtn) targetBtn.classList.add('active');
+            
+            window.scrollTo({ top: 180, behavior: 'smooth' });
+        }
+
+        function handleRecipeSubmit(event) {
+            event.preventDefault();
+            const uName = document.getElementById('userName').value;
+            const rName = document.getElementById('recipeName').value;
+            
+            document.getElementById('recipeForm').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'block';
+            document.getElementById('successMsg').innerText = `🎉 Thank you, ${uName}! Your custom recipe for "${rName}" has been submitted to the kitchen team.`;
+        }
+    </script>
+</body>
+</html>
